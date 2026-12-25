@@ -1,0 +1,15 @@
+torch==2.7.0
+torchvision==0.22.0
+diffusers==0.43.0
+transformers==5.27.0
+peft==0.22.0
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface_hub
+numpy==2.5.4
+scipy==1.18.1
+h5py==3.16.0
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
+lpips==0.1.4
+DISTS-pytorch==0.1
