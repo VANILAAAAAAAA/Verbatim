@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbatim: Anchored Detail Transfer for Multi-View Image Restoration</title>
+<meta name="description" content="Verbatim restores a blurred photo with the detail that other photos of the same scene show.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header>
+  <h1><b>Verbatim</b>: Anchored Detail Transfer <br>for Multi-View Image Restoration</h1>
+  <p class="by">Xisheng Chen, Yetong Sha, Zhi-Qi Cheng</p>
+  <p class="at">University of Washington</p>
+  <p class="links"><span>Paper <i>soon</i></span><a href="https://github.com/VANILAAAAAAAA/Verbatim">Code</a></p>
+</header>
+
+<main>
+  <section id="transfer">
+    <div class="stage"><canvas role="img" aria-label="Blocks of three reference photos move onto the blurred target and restore it"></canvas></div>
+    <div class="thumbs"></div>
+    <p class="lead">Other photos of the scene still show what the blur destroyed. <br><b>Verbatim</b> finds that detail and puts it back.</p>
+  </section>
+
+  <section id="text">
+    <h2>The printed words come back</h2>
+    <p>An OCR model reads 58.6% of 1,514 words correctly after Verbatim, and 35.0% after the best baseline.</p>
+    <div class="words"></div>
+  </section>
+
+  <section id="occlusion">
+    <h2>Each detail comes from the photo that shows it</h2>
+    <img class="protocol" src="assets/protocol.webp" width="2145" height="593" alt="The target stays blurred. One reference shows the parasol and hides the chair, the other shows the chair and hides the parasol.">
+    <div class="choice"></div>
+  </section>
+
+  <section id="rooms">
+    <h2>The views agree in 3D</h2>
+    <p>VGGT reconstructs a clean <b class="pu">reference</b> and the <b class="gr">restored target</b> together. Where they agree, the two <b class="sl">overlap</b>.</p>
+    <div class="rooms"></div>
+  </section>
+
+  <section id="method">
+    <h2>How it works</h2>
+    <p>The reference photos are placed in the target view, kept fixed, and read where they show the detail.</p>
+    <div class="how">
+      <img src="assets/method.webp" width="2400" height="1801" alt="Overview of Verbatim: independent reference alignment, target-only sampling and view-supervised training">
+      <div class="a"><h3>(a) Independent Reference Alignment</h3><p>The references can be <b class="rf">degraded views</b> too, blurred or blocked in places. Each one is projected on its own, through 3D points such as <i>X</i>, into the view of the <b class="tg">target</b>. The <b class="rf">aligned views</b> are not merged, so <i>X</i> has four patches to choose from: the blurred one and one from each reference.</p></div>
+      <div class="b"><h3>(b) Target-Only Sampling</h3><p>All four views enter the video model as <b>fixed control</b>. Each step updates only the <b class="tg">target</b> <i>z<sub>t</sub></i>. The <b class="rf">reference states</b> are rebuilt from the aligned views, so a guess of the model never comes back as a reference.</p></div>
+      <div class="c"><h3>(c) View-Supervised Training</h3><p>The <b>attention weights</b> mix the four patches at <i>X</i>, and <i class="ls">L<sub>view</sub></i> compares the mix with the ground truth. The model learns which view to read.</p></div>
+    </div>
+    <div class="scores"><table>
+      <thead>
+        <tr class="sets"><th rowspan="2"></th><th class="g" colspan="2"><span>Text<i>STRinGS-360</i></span></th><th class="g" colspan="4"><span>Image quality<i>Mean over RealX3D, ETH3D, Hypersim, ScanNet++</i></span></th><th class="g" colspan="4"><span>3D reconstruction<i>Mean over RealX3D, Hypersim</i></span></th></tr>
+        <tr><th class="g">NED&nbsp;&uarr;</th><th>ACC&nbsp;&uarr;</th><th class="g">LPIPS&nbsp;&darr;</th><th>DISTS&nbsp;&darr;</th><th>DreamSim&nbsp;&darr;</th><th>MUSIQ&nbsp;&uarr;</th><th class="g">Pose&nbsp;AUC@5&deg;&nbsp;&uarr;</th><th>Normal&nbsp;error&nbsp;&darr;</th><th>Chamfer&nbsp;&darr;</th><th>F-score&nbsp;&uarr;</th></tr>
+      </thead>
+      <tbody>
+        <tr class="base"><th>Blurred target</th><td class="g">24.1</td><td>12.3</td><td class="g">.485</td><td>.321</td><td>.274</td><td>21.9</td><td class="g">28.0</td><td>10.8</td><td>36.2</td><td>34.2</td></tr>
+        <tr><th>Restormer</th><td class="g">43.6</td><td>35.0</td><td class="g">.318</td><td>.221</td><td>.134</td><td>42.3</td><td class="g">26.3</td><td>12.0</td><td>37.8</td><td>37.2</td></tr>
+        <tr><th>SeedVR2</th><td class="g">16.6</td><td>2.6</td><td class="g">.376</td><td>.241</td><td>.247</td><td>52.4</td><td class="g">22.5</td><td>16.5</td><td>62.8</td><td>30.7</td></tr>
+        <tr><th>VRT</th><td class="g">38.0</td><td>24.9</td><td class="g">.449</td><td>.293</td><td>.243</td><td>29.2</td><td class="g">25.8</td><td>13.9</td><td>59.6</td><td>32.8</td></tr>
+        <tr><th>RVRT</th><td class="g">38.3</td><td>23.1</td><td class="g">.413</td><td>.269</td><td>.196</td><td>31.7</td><td class="g">27.2</td><td>13.1</td><td>45.0</td><td>34.4</td></tr>
+        <tr><th>GARD</th><td class="g">19.5</td><td>5.6</td><td class="g">.247</td><td>.182</td><td>.118</td><td>58.6</td><td class="g">10.4</td><td>10.1</td><td>29.9</td><td>31.4</td></tr>
+        <tr><th>SIR-Diff</th><td class="g">26.4</td><td>3.4</td><td class="g">.204</td><td>.129</td><td>.080</td><td>67.9</td><td class="g">31.4</td><td>7.5</td><td>24.6</td><td>36.5</td></tr>
+        <tr class="ours"><th>Verbatim</th><td class="g"><b>83.5</b></td><td><b>58.6</b></td><td class="g"><b>.136</b></td><td><b>.105</b></td><td><b>.055</b></td><td><b>73.3</b></td><td class="g"><b>47.4</b></td><td><b>6.1</b></td><td><b>21.4</b></td><td><b>40.5</b></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="bibtex">
+    <h2>BibTeX</h2>
+<pre>@misc{chen2026verbatim,
+  title  = {Verbatim: Anchored Detail Transfer for Multi-View Image Restoration},
+  author = {Chen, Xisheng and Sha, Yetong and Cheng, Zhi-Qi},
+  year   = {2026}
+}</pre>
+  </section>
+</main>
+
+<footer>Photos: <a href="https://strings-official.github.io/">STRinGS-360</a>, <a href="https://huggingface.co/datasets/ToferFish/RealX3D">RealX3D</a> and <a href="https://github.com/apple/ml-hypersim">Hypersim</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); cropped, blurred and restored.</footer>
+<script src="static/data.js"></script>
+<script src="static/cloud.js"></script>
+<script src="static/rooms.js"></script>
+<script src="static/main.js"></script>
+</body>
+</html>
