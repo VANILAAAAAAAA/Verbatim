@@ -12,7 +12,15 @@ GRID = 4  # pixels between the points of the local correction
 
 
 def load_da3(path=DA3):
-    from depth_anything_3.api import DepthAnything3
+    try:
+        from depth_anything_3.api import DepthAnything3
+    except ModuleNotFoundError as e:
+        if e.name != "depth_anything_3":
+            raise
+        raise SystemExit(
+            "Depth Anything 3 is not installed here. Run this script with depth-env/bin/python, "
+            "see Installation in README.md."
+        ) from None
 
     return DepthAnything3.from_pretrained(str(path)).cuda().eval()
 

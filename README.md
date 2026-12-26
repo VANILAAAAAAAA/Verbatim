@@ -12,8 +12,18 @@ Python 3.12 and an NVIDIA GPU with bfloat16 support.
 git clone https://github.com/VANILAAAAAAAA/Verbatim.git
 cd Verbatim
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
-hf download Wan-AI/Wan2.1-VACE-1.3B-diffusers --include "transformer/*" "vae/*" --local-dir wan-base
+hf download Wan-AI/Wan2.1-VACE-1.3B-diffusers --include "transformer/*" --include "vae/*" --local-dir wan-base
 ```
+
+`estimate_depth.py` and the `prepare_*.py` scripts run [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3), which uses numpy 1, in an environment of its own. The examples already contain their depth.
+
+```bash
+python3.12 -m venv depth-env
+depth-env/bin/pip install -r requirements-depth.txt --extra-index-url https://download.pytorch.org/whl/cu130
+depth-env/bin/pip install --no-deps git+https://github.com/ByteDance-Seed/Depth-Anything-3.git@3d835ec1a5802d64a8b8b15f817a1ab54809bfe4
+```
+
+The first run downloads the model DA3NESTED-GIANT-LARGE (6.8 GB).
 
 ## Inference
 
@@ -30,18 +40,15 @@ To use your own photos, save four views, target first, in one NPZ file:
 | `raw` | 4 x 3 x 512 x 512 | RGB, `uint8` |
 | `K` | 4 x 3 x 3 | intrinsics, integer pixel centres |
 | `T` | 4 x 4 x 4 | camera-to-world matrices, OpenCV axes |
-| `Z` | 4 x 512 x 512 | depth, in the units of `T` |
 
-The depth comes from [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3), scaled to your cameras:
+Put the files in one folder, here `my_photos`, then add the depth and restore them:
 
-```python
-import numpy as np
-from verbatim import depth
-
-model = depth.load_da3()
-Z = depth.calibrate(raw, K, T, depth.estimate(model, raw, K, T))
-np.savez_compressed("my_scene.npz", raw=raw, K=K, T=T, Z=Z)
+```bash
+depth-env/bin/python estimate_depth.py my_photos data/my_photos
+python infer.py data/my_photos outputs/my_photos --base wan-base
 ```
+
+The first command estimates the depth, scales it to your cameras and saves it as `Z` (4 x 512 x 512, in the units of `T`).
 
 ## Configuration
 
@@ -57,9 +64,11 @@ np.savez_compressed("my_scene.npz", raw=raw, K=K, T=T, Z=Z)
 ## Training
 
 ```bash
-python prepare_groups.py train raw/Hypersim data/train
+depth-env/bin/python prepare_groups.py train raw/Hypersim data/train
 python train.py --data data/train --base wan-base --out runs/verbatim
 ```
+
+These commands run the first stage, 114 updates on 76 groups. In the second stage, training continues once through the 5,760 groups of `splits/train_groups.csv`.
 
 ## Data and evaluation
 

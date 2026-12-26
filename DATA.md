@@ -63,14 +63,14 @@ No test scene of Hypersim is used in training.
 
 ## Preparation
 
-`prepare_groups.py` cuts the views, applies the blur and writes the cameras:
+`prepare_groups.py` cuts the views, applies the blur and writes the cameras. The `prepare_*.py` scripts run in `depth-env`, see Installation in the [README](README.md).
 
 ```bash
-python prepare_groups.py ETH3D raw/ETH3D data/ETH3D
-python prepare_groups.py Hypersim raw/Hypersim data/Hypersim
-python prepare_groups.py ScanNet++_iPhone raw/DA3-BENCH/scannetpp data/ScanNet++_iPhone \
+depth-env/bin/python prepare_groups.py ETH3D raw/ETH3D data/ETH3D
+depth-env/bin/python prepare_groups.py Hypersim raw/Hypersim data/Hypersim
+depth-env/bin/python prepare_groups.py ScanNet++_iPhone raw/DA3-BENCH/scannetpp data/ScanNet++_iPhone \
     --blurred raw/GARD-eval-bench/scannetpp
-python prepare_groups.py train raw/Hypersim data/train
+depth-env/bin/python prepare_groups.py train raw/Hypersim data/train
 ```
 
 Each path is the folder that holds the scene folders. RealX3D needs no such step: `prepare_realx3d.py` reads the extracted archives.
@@ -86,7 +86,7 @@ hf download ToferFish/RealX3D data_4/data4_defocus_strong.tar.gz data_4/data4_dy
     --repo-type dataset --local-dir raw/RealX3D
 for f in raw/RealX3D/data_4/*.tar.gz; do tar -xzf "$f" -C raw/RealX3D; done
 
-python prepare_realx3d.py raw/RealX3D data/RealX3D/inputs
+depth-env/bin/python prepare_realx3d.py raw/RealX3D data/RealX3D/inputs
 python infer.py data/RealX3D/inputs outputs/RealX3D --base wan-base --view-weights
 python evaluate_realx3d.py outputs/RealX3D raw/RealX3D scores/RealX3D --view-weights
 ```
@@ -96,8 +96,8 @@ python evaluate_realx3d.py outputs/RealX3D raw/RealX3D scores/RealX3D --view-wei
 **ETH3D, Hypersim and ScanNet++**, 925 targets with motion blur, with blurred and with clear references. `raw/ETH3D` holds the ETH3D scenes.
 
 ```bash
-python prepare_groups.py ETH3D raw/ETH3D data/ETH3D
-python prepare_motion.py ETH3D data/ETH3D/groups data/ETH3D/inputs
+depth-env/bin/python prepare_groups.py ETH3D raw/ETH3D data/ETH3D
+depth-env/bin/python prepare_motion.py ETH3D data/ETH3D/groups data/ETH3D/inputs
 python infer.py data/ETH3D/inputs outputs/ETH3D --base wan-base
 python evaluate_motion.py ETH3D outputs/ETH3D data/ETH3D/labels scores/ETH3D
 ```
